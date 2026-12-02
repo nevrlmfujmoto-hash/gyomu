@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- 業務スキルアプリの「入口」ページ。Apps Scriptの画面をこのページの中に入れて開くと、
      上に出る「このアプリケーションは Google Apps Script のユーザーによって作成…」の帯が出ない。
-     ホーム画面に追加したときのアイコン(icon.png)と、全画面表示もこのページで指定する。
+     ホーム画面に追加したときのアイコン(apple-touch-icon.png)と、全画面表示もこのページで指定する。
      合言葉はこのファイルに書かず、URLの#以降(サーバーには送られない)と、この端末の中だけに置く。 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,17 +14,30 @@
 <meta name="theme-color" content="#0c1322">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<!-- Googleへの接続を先に始めておき、表示までの時間を少しでも縮める -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <title>業務スキル</title>
 <style>
-  html, body { margin:0; height:100%; background:#0c1322; color:#f1f4fa; font:16px/1.6 -apple-system,"Hiragino Sans",sans-serif; }
-  /* 中の画面(iframe)にはiPhoneの上下の余白が伝わらないので、外側で空けておく */
-  body { display:flex; flex-direction:column; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing:border-box; }
-  iframe { flex:1; width:100%; border:0; display:block; background:#0c1322; }
+  /* iPhoneの上下の余白(ノッチ・ホームバー)は、中の画面が自分で空ける。ここで空けると二重になる */
+  html, body { margin:0; height:100%; background:#0c1322; color:#f1f4fa; font:16px/1.6 -apple-system,"Hiragino Sans",sans-serif; overflow:hidden; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:transparent; opacity:0; transition:opacity .25s; }
+  iframe.ready { opacity:1; }
+  /* 読み込み中の画面(真っ暗のまま待たせない) */
+  .splash { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+  .splash img { width:96px; height:96px; border-radius:22px; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+  .splash .t { font-size:15px; color:#a9b4c8; letter-spacing:.06em; }
+  .splash .bar { width:120px; height:4px; border-radius:2px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .splash .bar i { display:block; width:40%; height:100%; border-radius:2px; background:#4f8fff; animation:go 1s ease-in-out infinite; }
+  @keyframes go { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
   .msg { padding:32px 20px; }
 </style>
 </head>
 <body>
+<div class="splash" id="splash"><img src="apple-touch-icon.png" alt=""><div class="t">読み込み中…</div><div class="bar"><i></i></div></div>
 <script>
 var RELAY = "https://script.google.com/macros/s/AKfycbxpiTcjOI1Bz4huJUaQ0NbIrSOCIdM4-4ebaSXpX4umw_BeM_iVK4Mk6jDj-gsoeDmTsA/exec";
 var key = '';
@@ -41,8 +54,19 @@ if (key) {
   f.src = RELAY + '?key=' + encodeURIComponent(key);
   f.title = '業務スキル';
   f.allow = 'clipboard-write';
+  // Googleの枠が読み込めたら表示する(中の画面もほぼ同時に出る)。念のため8秒たったら必ず出す
+  var shown = false;
+  function show() {
+    if (shown) return;
+    shown = true;
+    f.classList.add('ready');
+    setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 400);
+  }
+  f.onload = function () { setTimeout(show, 600); };
+  setTimeout(show, 8000);
   document.body.appendChild(f);
 } else {
+  document.getElementById('splash').remove();
   var d = document.createElement('div');
   d.className = 'msg';
   d.textContent = '最初は、会社PCで案内されたURL(#k= が付いたもの)で開いてください。';
