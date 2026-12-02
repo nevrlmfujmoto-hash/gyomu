@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 業務スキルアプリの「入口」ページ。Apps Scriptの画面をこのページの中に入れて開くと、
+     上に出る「このアプリケーションは Google Apps Script のユーザーによって作成…」の帯が出ない。
+     ホーム画面に追加したときのアイコン(icon.png)と、全画面表示もこのページで指定する。
+     合言葉はこのファイルに書かず、URLの#以降(サーバーには送られない)と、この端末の中だけに置く。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="業務スキル">
+<meta name="theme-color" content="#0c1322">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<title>業務スキル</title>
+<style>
+  html, body { margin:0; height:100%; background:#0c1322; color:#f1f4fa; font:16px/1.6 -apple-system,"Hiragino Sans",sans-serif; }
+  /* 中の画面(iframe)にはiPhoneの上下の余白が伝わらないので、外側で空けておく */
+  body { display:flex; flex-direction:column; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing:border-box; }
+  iframe { flex:1; width:100%; border:0; display:block; background:#0c1322; }
+  .msg { padding:32px 20px; }
+</style>
+</head>
+<body>
+<script>
+var RELAY = "https://script.google.com/macros/s/AKfycbxpiTcjOI1Bz4huJUaQ0NbIrSOCIdM4-4ebaSXpX4umw_BeM_iVK4Mk6jDj-gsoeDmTsA/exec";
+var key = '';
+var m = location.hash.match(/[#&]k=([^&]+)/);
+try {
+  if (m) localStorage.setItem('gyomu_key', decodeURIComponent(m[1]));
+  key = localStorage.getItem('gyomu_key') || '';
+} catch (e) {
+  if (m) key = decodeURIComponent(m[1]);
+}
+if (!key && m) key = decodeURIComponent(m[1]);
+if (key) {
+  var f = document.createElement('iframe');
+  f.src = RELAY + '?key=' + encodeURIComponent(key);
+  f.title = '業務スキル';
+  f.allow = 'clipboard-write';
+  document.body.appendChild(f);
+} else {
+  var d = document.createElement('div');
+  d.className = 'msg';
+  d.textContent = '最初は、会社PCで案内されたURL(#k= が付いたもの)で開いてください。';
+  document.body.appendChild(d);
+}
+</script>
+</body>
+</html>
